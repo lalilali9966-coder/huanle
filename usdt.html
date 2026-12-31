@@ -8,6 +8,20 @@
 :root{color-scheme:light;--ink:#172b43;--muted:#65758b;--accent:#265cbb;--line:#dfe6ee;--bg:#f3f6fa;--good:#157451;--warn:#a46706;--bad:#b42331}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif}button,input,select{font:inherit}button,input,select{border-radius:7px}button{cursor:pointer;border:1px solid transparent;font-weight:650;white-space:nowrap}button:disabled{cursor:not-allowed;opacity:.48}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #adcbff;outline-offset:2px}a{color:var(--accent)}.wrap{max-width:1100px;margin:auto;padding:20px 16px 36px}.heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 16px}.heading h1{font-size:23px;line-height:1.25;margin:0;letter-spacing:-.5px}.tag{font-size:12px;color:var(--muted);white-space:nowrap}.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 12px #172b4305;margin-bottom:14px;overflow:hidden}.panel-inner{padding:16px}.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{font-size:12px;font-weight:650;color:var(--muted)}input,select{background:#fff;border:1px solid #cbd6e3;color:var(--ink);padding:9px 10px;min-width:0;width:100%;height:40px}input[type=number]{max-width:130px}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.btn{padding:9px 14px;min-height:40px;background:var(--accent);color:white}.btn:hover:not(:disabled){background:#174995}.secondary{background:white;border-color:#cbd6e3;color:var(--ink)}.secondary:hover:not(:disabled){background:#eef3fa}.linkbtn{border:0;color:var(--accent);background:transparent;padding:5px 0;font-size:12px}.linkbtn:hover{text-decoration:underline}.status-line{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:14px;color:var(--muted);font-size:13px}.progress{height:7px;background:#e8edf4;border-radius:8px;overflow:hidden;margin:8px 0 0}.progress span{display:block;height:100%;background:var(--accent);width:0%;transition:width .18s}.error{color:var(--bad);background:#fff2f2;border:1px solid #f2c8cb;border-radius:8px;padding:9px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}.hidden,[hidden]{display:none!important}.section-head{padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:9px;border-bottom:1px solid var(--line)}.section-head h2{font-size:16px;margin:0;flex:1;min-width:140px}.section-head select{min-width:130px;width:auto;max-width:100%;height:36px;padding:6px 10px}.section-head .btn{min-height:36px;padding:6px 12px}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;min-width:440px}th,td{text-align:left;padding:10px 16px;border-bottom:1px solid #edf1f5;vertical-align:middle}th{font-size:12px;color:var(--muted);background:#f7f9fc;font-weight:650}tbody tr:last-child td{border-bottom:none}tbody tr:hover{background:#fafcfe}.num{text-align:right;font-weight:700;white-space:nowrap}.name{font-weight:650;white-space:nowrap}.addr{font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:#63768e;min-width:200px;overflow-wrap:anywhere}.status{font-size:12px;white-space:nowrap}.done{color:var(--good)}.querying,.partial{color:var(--warn)}.failed{color:var(--bad)}.pending{color:var(--muted)}.total-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;background:#f7f9fc;border-top:1px solid var(--line)}.total-bar strong{font-size:21px;line-height:1.1;color:var(--accent)}.empty{padding:24px 16px;text-align:center;color:var(--muted)}.subtext{font-size:12px;color:var(--muted)}.footer{padding:0 4px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:10px 15px;background:#172b43;color:white;border-radius:8px;box-shadow:0 4px 16px #0002;max-width:95vw;z-index:4}.copybox{margin:12px 16px;border:1px solid var(--line);padding:10px;border-radius:8px}.copybox textarea{width:100%;min-height:110px;border:1px solid var(--line);padding:8px;font:13px monospace}.settings{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.settings summary{cursor:pointer;color:var(--muted);font-size:12px}.settings-content{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:10px}.settings-content .field{flex:1;min-width:220px}
 @media(max-width:780px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:14px 10px}.heading h1{font-size:20px}.panel-inner{padding:12px}.section-head{padding:11px 12px}th,td{padding:10px 12px}.addr{font-size:11px}.tag{font-size:11px}}@media(max-width:400px){.heading{align-items:flex-start;flex-direction:column}.fields{gap:8px}.actions .btn{flex:1}.section-head .btn{flex:1}.section-head select{flex:1}.total-bar{flex-wrap:wrap}}
+
+/* Wide daily matrix: sticky merchant and period totals stay visible while scrolling. */
+.matrix{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}
+.matrix th,.matrix td{padding:9px 12px;white-space:nowrap}
+.matrix .merchant-col{position:sticky;left:0;z-index:2;min-width:92px;background:white;text-align:left;border-right:1px solid #e2e8f0}
+.matrix .state-col{min-width:90px}
+.matrix .day-col{min-width:66px;text-align:right}
+.matrix .total-col{position:sticky;right:0;z-index:2;min-width:88px;background:#f0f5ff;color:#265cbb;border-left:1px solid #dce5f5;text-align:right}
+.matrix th.merchant-col,.matrix th.total-col{background:#eaf0f9;z-index:3}
+.matrix .grand-row td{background:#edf3fa;font-weight:750;border-top:2px solid #d4deee}
+.matrix .grand-row .merchant-col,.matrix .grand-row .total-col{background:#e1ebfa}
+.matrix tr:hover td.merchant-col{background:#f6f9fd}
+.matrix .grand-row:hover td.merchant-col{background:#e1ebfa}
+@media(max-width:780px){.matrix th,.matrix td{padding:9px 9px}.matrix .merchant-col{min-width:76px}.matrix .state-col{min-width:76px}.matrix .day-col{min-width:58px}.matrix .total-col{min-width:72px}}
 </style>
 </head>
 <body>
@@ -33,8 +47,8 @@
 <details class="settings"><summary>查询设置</summary><div class="settings-content"><div class="field"><label for="apiKey">TronGrid API Key（留空使用网站默认设置）</label><input id="apiKey" type="password" autocomplete="off" placeholder="可选：你的 API Key"></div><button id="saveKey" class="btn secondary">保存到本机</button><button id="clearCache" class="btn secondary">清除本机缓存</button></div><p class="subtext">查询结果保存在当前浏览器；不保存私钥、余额或交易明细。</p></details>
 </div></section>
 <section class="panel">
-<div class="section-head"><h2 id="resultTitle">商户汇总</h2><select id="addressFilter" aria-label="切换汇总或每日详情"></select><button class="btn" id="copyBtn" disabled>复制 Excel</button></div>
-<div class="table-scroll"><table><thead id="resultHead"></thead><tbody id="resultBody"></tbody></table></div>
+<div class="section-head"><h2 id="resultTitle">每日转出笔数</h2><button class="btn" id="copyBtn" disabled>复制 Excel</button></div>
+<div class="table-scroll"><table class="matrix"><thead id="resultHead"></thead><tbody id="resultBody"></tbody></table></div>
 <div id="copyFallback" class="copybox" hidden><label for="copyText">已选中数据，请按 Ctrl+C 复制，再粘贴到 Excel。</label><textarea id="copyText" readonly></textarea><button id="closeCopy" class="linkbtn">关闭</button></div>
 <div class="total-bar"><div><span id="summaryText" class="subtext">尚未查询</span></div><div><span class="subtext">已完成范围转出笔数</span> <strong id="totalCount">—</strong></div></div>
 </section>
@@ -84,7 +98,7 @@ function options(select,items,label){select.replaceChildren(new Option(label,"")
 function status(t){$("statusBox").textContent=t}
 function error(t){$("errorBox").textContent=t||"";$("errorBox").hidden=!t}
 function notifyUser(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3000)}
-function savePrefs(){save(PREF_KEY,{start:$("startDate").value,end:$("endDate").value,range:$("rangeSelect").value,scope:$("queryScope").value,view:$("addressFilter").value,delay:$("delayMs").value})}
+function savePrefs(){save(PREF_KEY,{start:$("startDate").value,end:$("endDate").value,range:$("rangeSelect").value,scope:$("queryScope").value,delay:$("delayMs").value})}
 function cacheId(addr,day){return addr+"|"+day}
 function readCached(addr,day){const x=cache[cacheId(addr,day)];if(!x||!Number.isInteger(x.count)||x.count<0||!Number.isFinite(x.saved))return null;const age=Date.now()-x.saved;const ttl=day>=shift(today(),-1)?120000:24*3600000;return age>=0&&age<=ttl?x.count:null}
 function pruneCache(){for(const [k,v] of Object.entries(cache)){if(!v||!Number.isFinite(v.saved)||Date.now()-v.saved>7*DAY)delete cache[k]}const keys=Object.keys(cache).sort((a,b)=>cache[b].saved-cache[a].saved);for(const k of keys.slice(12000))delete cache[k]}
@@ -92,11 +106,8 @@ function saveCache(){pruneCache();save(CACHE_KEY,cache);$("cacheNote").textConte
 function getDelay(){return Math.min(30000,Math.max(200,Number($("delayMs").value)||900))}
 function controlsChanged(){if(running)return;paused=false;active=null;lastError=null;error("");createJob(false);savePrefs();render();status("日期已更新。可开始查询；符合有效期的缓存会自动恢复。");updateButtons()}
 function getConfig(){const from=$("startDate").value,to=$("endDate").value,scope=$("queryScope").value;const days=datesBetween(from,to);if(!days.length||days.length>MAX_DAYS||to>today())return null;const merchants=scope?ADDRESSES.filter(x=>x.address===scope):ADDRESSES.slice();if(!merchants.length)return null;return{from,to,scope,days,merchants}}
-function createJob(force){const cfg=getConfig();if(!cfg){job=null;options($("addressFilter"),[],"全部商户");return}
- const selected=$("addressFilter").value;
+function createJob(force){const cfg=getConfig();if(!cfg){job=null;return}
  job={...cfg,rows:cfg.merchants.map(m=>({...m,counts:Object.fromEntries(cfg.days.map(d=>[d,force?null:readCached(m.address,d)]))})),requests:0};
- options($("addressFilter"),cfg.merchants,"全部商户");if(cfg.merchants.some(m=>m.address===selected))$("addressFilter").value=selected;
- else if(cfg.scope)$("addressFilter").value=cfg.scope;
 }
 function rowCount(row){let done=0,total=0;for(const d of job.days){const count=row.counts[d];if(count!==null){done++;total+=count}}return{done,total}}
 function progress(){if(!job)return{done:0,all:0,total:0};return job.rows.reduce((s,r)=>{const {done,total}=rowCount(r);s.done+=done;s.total+=total;return s},{done:0,all:job.rows.length*job.days.length,total:0})}
@@ -152,16 +163,27 @@ function cell(tr,value,cls=""){const td=el("td",String(value),cls);tr.append(td)
 function headings(values){const row=document.createElement("tr");values.forEach((v,i)=>row.append(el("th",v,i===values.length-2?"num":"")));$("resultHead").replaceChildren(row)}
 function rowState(row){const {done}=rowCount(row);if(done===job.days.length)return["已完成","done"];if(lastError?.row===row)return["失败","failed"];if(active?.row===row)return[running?"查询中":paused?"已暂停":"未完成","querying"];return done?["部分完成","partial"]:["未查询","pending"]}
 function dayState(row,d){if(row.counts[d]!==null)return["已完成","done"];if(lastError?.row===row&&lastError.days.includes(d))return["失败","failed"];if(active?.row===row&&active.days.includes(d))return[running?"查询中":paused?"已暂停":"未完成","querying"];return["未查询","pending"]}
+function dayTotal(day){if(!job||job.rows.some(r=>r.counts[day]===null))return null;return job.rows.reduce((sum,r)=>sum+r.counts[day],0)}
+function shortDay(d){return d.slice(5).replace("-", "/")}
+function matrixHead(){const tr=document.createElement("tr");tr.append(el("th","商户","merchant-col"),el("th","状态","state-col"));
+ for(const d of job?.days||[]){const th=el("th",shortDay(d),"day-col num");th.title=d;tr.append(th)}
+ tr.append(el("th","总计","total-col num"));$("resultHead").replaceChildren(tr);
+}
 function render(){
- const body=$("resultBody");body.replaceChildren();renderProgress();
- const selected=$("addressFilter").value,row=job?.rows.find(r=>r.address===selected);
- $("resultTitle").textContent=row?row.name+" · 每日明细":"商户汇总";
- if(row){headings(["日期","商户","转出笔数","状态"]);for(const d of job.days){let tr=document.createElement("tr");const v=row.counts[d],[s,cls]=dayState(row,d);cell(tr,d);cell(tr,row.name,"name");cell(tr,v===null?"—":nf.format(v),"num");cell(tr,s,"status "+cls);body.append(tr)}$("copyBtn").disabled=rowCount(row).done!==job.days.length;}
- else{headings(["商户","TRC20 地址","转出笔数","状态"]);
-  if(!job){const tr=document.createElement("tr"),td=cell(tr,"请选择有效的日期范围。","empty");td.colSpan=4;body.append(tr);$("copyBtn").disabled=true;return}
-  for(const r of job.rows){const tr=document.createElement("tr"),{done,total}=rowCount(r),[s,cls]=rowState(r);cell(tr,r.name,"name");const td=cell(tr,r.address,"addr");td.title=r.address;cell(tr,done===0?"—":nf.format(total),"num");cell(tr,s+(done>0&&done<job.days.length?" "+done+"/"+job.days.length:""),"status "+cls);body.append(tr)}
-  $("copyBtn").disabled=progress().done!==progress().all;
+ const body=$("resultBody");body.replaceChildren();renderProgress();matrixHead();
+ $("resultTitle").textContent=job?(job.scope?job.rows[0].name+" · 每日转出笔数":"每日转出笔数 · "+job.days.length+"天"):"每日转出笔数";
+ if(!job){const tr=document.createElement("tr"),td=cell(tr,"请选择有效的日期范围。","empty");td.colSpan=3;body.append(tr);$("copyBtn").disabled=true;return}
+ for(const r of job.rows){const tr=document.createElement("tr"),{done,total}=rowCount(r),[s,cls]=rowState(r);
+  const name=cell(tr,r.name,"merchant-col name");name.title=r.address;
+  cell(tr,s+(done>0&&done<job.days.length?" "+done+"/"+job.days.length:""),"state-col status "+cls);
+  for(const d of job.days){const v=r.counts[d],state=dayState(r,d);const td=cell(tr,v===null?"—":nf.format(v),"day-col num "+(v===null?state[1]:""));td.title=d+" · "+r.name+" · "+(v===null?state[0]:v+" 笔");}
+  cell(tr,done===job.days.length?nf.format(total):"—","total-col num");body.append(tr);
  }
+ const totals=document.createElement("tr");totals.className="grand-row";
+ cell(totals,"总计","merchant-col name");const p=progress();cell(totals,p.done===p.all?"已完成":"未完成","state-col status "+(p.done===p.all?"done":"pending"));
+ for(const d of job.days){const v=dayTotal(d);cell(totals,v===null?"—":nf.format(v),"day-col num")}
+ cell(totals,p.done===p.all?nf.format(p.total):"—","total-col num");body.append(totals);
+ $("copyBtn").disabled=!p.all||p.done!==p.all;
 }
 function updateButtons(){const p=progress();$("queryBtn").disabled=running;$("pauseBtn").disabled=!running||paused;$("refreshBtn").disabled=running;$("queryBtn").textContent=running?"查询中…":paused?"继续查询":p.all&&p.done===p.all?"查询完成":"开始查询";for(const id of ["rangeSelect","startDate","endDate","queryScope","saveKey","clearCache"])$(id).disabled=running}
 async function startQuery(force=false){
@@ -187,7 +209,10 @@ async function startQuery(force=false){
   else{paused=true;lastError=active;status("查询中断，已完成的数据保留。");error((e?.message||"未知错误")+"。检查 API Key、网络或请求间隔后点击继续查询。")}
  }finally{running=false;savePrefs();render();updateButtons()}
 }
-function copyRows(){if(!job||$("copyBtn").disabled)return "";const selected=$("addressFilter").value,row=job.rows.find(r=>r.address===selected);return row?job.days.map(d=>[d,row.name,row.counts[d]].join("\t")).join("\n"):job.rows.map(r=>[r.name,rowCount(r).total].join("\t")).join("\n")}
+function copyRows(){if(!job||$("copyBtn").disabled)return "";
+ const rows=[["商户",...job.days,"总计"],...job.rows.map(r=>[r.name,...job.days.map(d=>r.counts[d]),rowCount(r).total]),["总计",...job.days.map(dayTotal),progress().total]];
+ return rows.map(r=>r.join("\t")).join("\n");
+}
 async function copyExcel(){const str=copyRows();if(!str)return;try{await navigator.clipboard.writeText(str);notifyUser("已复制。现在可直接粘贴到 Excel。");return}catch{}
  $("copyFallback").hidden=false;$("copyText").value=str;$("copyText").focus();$("copyText").select();try{if(document.execCommand("copy")){$("copyFallback").hidden=true;notifyUser("已复制。")}}catch{}
 }
@@ -195,12 +220,11 @@ function init(){
  options($("queryScope"),ADDRESSES,"全部商户");$("startDate").max=$("endDate").max=today();$("apiKey").value=keyGet();
  const p=load(PREF_KEY,{});if(validDate(p.start)&&validDate(p.end)&&p.end<=today()&&p.start<=p.end){$("startDate").value=p.start;$("endDate").value=p.end;$("rangeSelect").value=["previous","month","7","14","30","custom"].includes(p.range)?p.range:"custom";if(p.scope&&ADDRESSES.some(x=>x.address===p.scope))$("queryScope").value=p.scope;if(p.delay)$("delayMs").value=p.delay}
  else{$("rangeSelect").value="previous";const [a,b]=previousMonth(today());$("startDate").value=a;$("endDate").value=b}
- createJob(false);if(p.view&&job?.rows.some(x=>x.address===p.view))$("addressFilter").value=p.view;render();updateButtons();
+ createJob(false);render();updateButtons();
  if(progress().done)status("已恢复本机有效缓存。点击开始查询补齐未完成数据，或强制重新查询。");
  $("rangeSelect").onchange=()=>selectRange($("rangeSelect").value);
  for(const id of ["startDate","endDate"]){$(id).onchange=()=>{$("rangeSelect").value="custom";controlsChanged()}}
  $("queryScope").onchange=controlsChanged;$("delayMs").onchange=()=>{$("delayMs").value=getDelay();savePrefs()};
- $("addressFilter").onchange=()=>{render();savePrefs()};
  $("queryBtn").onclick=()=>{if(!running&&progress().all&&progress().done===progress().all){notifyUser("当前范围已完成。如需获取最新数据，请强制重新查询。");return}startQuery(false)};
  $("refreshBtn").onclick=()=>startQuery(true);
  $("pauseBtn").onclick=()=>{if(running){paused=true;status("正在暂停：当前请求返回后停止。");updateButtons()}};
