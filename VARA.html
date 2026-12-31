@@ -213,6 +213,10 @@
     .side-line { display: flex; align-items: baseline; gap: 6px; }
     .side-value { color: var(--ink); font: 600 18px/28px var(--font-num); }
     .side-unit { color: var(--ink-3); font-size: 12.5px; }
+    /* 按 65,000 Energy/笔估算，仅在可用能量不足一笔时提醒。 */
+    #energyBox.energy-insufficient, #energyUnit.energy-insufficient { color: var(--out); font-weight: 700; }
+    #energyUnit { white-space: nowrap; }
+    #energyUnit[hidden] { display: none; }
     .addr-line { display: flex; align-items: center; gap: 6px; min-height: 30px; }
     .addr-line .label { line-height: 26px; }
     /* 查询的地址：橙色（#ea580c）80% 透明度，浅一点不刺眼 */
@@ -737,7 +741,7 @@
         </div>
         <div class="id-side">
           <div class="side-line"><span class="label">TRX：</span><span id="trxBox" class="side-value">-</span></div>
-          <div class="side-line"><span class="label">能量：</span><span id="energyBox" class="side-value">-</span><span id="energyUnit" class="side-unit" hidden>可用</span></div>
+          <div class="side-line"><span class="label">能量：</span><span id="energyBox" class="side-value">-</span><span id="energyUnit" class="side-unit" hidden></span></div>
         </div>
       </div>
 
@@ -840,7 +844,7 @@
 
     <div class="tx-modal-actions">
       <button id="txCopyHashBtn" class="btn" type="button"><svg class="icon"><use href="#i-copy"/></svg>复制哈希</button>
-      <button id="txCopyImgBtn" class="btn btn-primary" type="button">复制图片</button>
+      <button id="txCopyImgBtn" class="btn btn-primary" type="button">复制图片 + 哈希</button>
     </div>
   </div>
 </div>
@@ -849,6 +853,7 @@
 
 <script>
   const USDT_CONTRACT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+  const DEFAULT_QUERY_ADDRESS = "TYrGmcSHKjARZoKPtjpJWgespuhpK3zDxg";
 
   // 点击哈希 / “在区块链上查看”打开的区块链浏览器，换网站只改这里
   // 备选：OKLink   https://www.oklink.com/zh-hans/trx/tx/哈希   https://www.oklink.com/zh-hans/trx/address/地址
@@ -897,6 +902,7 @@
   let toastTimer = null;
   let detailData = null;
   let detailRequestId = 0;
+  let detailCopyAttempt = 0;
   let detailInfoReady = Promise.resolve();
   let detailReturnFocus = null;
 
@@ -908,8 +914,8 @@
     initTransactionEvents();
     updatePageText(0);
 
-    // 打开页面时自动查询上次查过的地址（记在本浏览器里）；没有就留空，等在搜索框输入地址
-    const lastAddress = loadLastAddress();
+    // 打开页面时保留上次查询的地址；首次打开使用 VARA 默认钱包。
+    const lastAddress = loadLastAddress() || DEFAULT_QUERY_ADDRESS;
     if (lastAddress) {
       queryData(lastAddress);
     } else {
@@ -1312,7 +1318,7 @@
 
   // ---------- 交易凭证弹窗：点“凭证”图标打开，数据来自 TRON 链上 ----------
   function initTransactionEvents() {
-    // 表格点击：凭证图标打开弹窗；单击哈希复制并在新标签页打开 Tronscan；单击地址复制
+    // 表格点击：凭证图标打开弹窗并自动复制图片；单击哈希复制并打开 Tronscan；单击地址复制
     document.getElementById("txBody").addEventListener("click", event => {
       const receipt = event.target.closest("[data-receipt]");
       if (receipt) {
@@ -1325,7 +1331,7 @@
     });
 
     document.querySelectorAll("#txModal [data-close]").forEach(item => item.addEventListener("click", closeTransactionDetail));
-    document.getElementById("txCopyImgBtn").addEventListener("click", copyTransactionImage);
+    document.getElementById("txCopyImgBtn").addEventListener("click", () => copyTransactionImage());
     document.getElementById("loadOlderBtn").addEventListener("click", loadOlderTransactions);
     document.querySelectorAll("#txModal [data-copy-from]").forEach(btn => {
       btn.addEventListener("click", () => copyText(document.getElementById(btn.dataset.copyFrom).textContent.trim()));
@@ -1395,50 +1401,70 @@
       }
       renderTransactionDetail();
     }).catch(() => {});
+    // 必须在点击凭证的同步事件内调用 Clipboard API，才保留浏览器的用户手势授权。
+    copyTransactionImage(true);
   }
 
   function setCopyImageState(copied) {
     const btn = document.getElementById("txCopyImgBtn");
     btn.classList.toggle("is-copied", copied);
-    btn.textContent = copied ? "✓ 图片已复制" : "复制图片";
+    btn.textContent = copied ? "✓ 图片 + 哈希已复制" : "复制图片 + 哈希";
   }
 
-  // 点“复制图片”：在点击的这一刻调用剪贴板，图片等区块号查到再画（最多 4 秒），保证图片里信息完整；
-  // 画之前确认弹窗里还是这一笔，换了别的交易就不复制，避免复制错
-  function copyTransactionImage() {
+  // 点凭证时同时写入 PNG 图片与完整交易哈希（纯文本）；弹窗保留，可手动重试。
+  // 立即请求剪贴板，再异步获取区块号与凭证图片；取消或切换凭证不会复制另一笔。
+  function copyTransactionImage(auto = false) {
     if (!detailData) return;
     const requestId = detailRequestId;
+    const attempt = ++detailCopyAttempt;
     const hash = detailData.hash;
-    const isCurrent = () => requestId === detailRequestId && detailData && detailData.hash === hash;
+    const isCurrent = () => requestId === detailRequestId && attempt === detailCopyAttempt && detailData && detailData.hash === hash;
+    setCopyImageState(false);
+    document.getElementById("txCopyImgBtn").textContent = "复制中…";
     const blobPromise = Promise.race([detailInfoReady, new Promise(resolve => setTimeout(resolve, 4000))])
       .then(() => {
         if (!isCurrent()) throw new Error("stale");
-        return getTransactionImageBlob();
+        // 保留这笔交易的快照，加载字体/图标时不会被另一笔交易替换。
+        return getTransactionImageBlob({ ...detailData });
+      }).then(blob => {
+        if (!isCurrent()) throw new Error("stale");
+        return blob;
       });
     blobPromise.catch(() => {});
     let write;
     try {
-      write = navigator.clipboard.write([new ClipboardItem({ "image/png": blobPromise })]);
+      // 同一个剪贴板项目内提供图片与纯文本两种格式。
+      // Telegram 等接收端自行选择粘贴格式，不保证图片和文字会同时显示。
+      const hashBlob = new Blob([hash], { type: "text/plain" });
+      write = navigator.clipboard.write([new ClipboardItem({
+        "image/png": blobPromise,
+        "text/plain": hashBlob
+      })]);
     } catch (err) {
       write = Promise.reject(err);
     }
-    write.then(() => {
+    return write.then(() => {
       if (!isCurrent()) return;
       setCopyImageState(true);
-      showToast("图片已复制，可以直接粘贴");
+      showToast("图片及完整哈希已复制，可以粘贴");
     }).catch(async err => {
       if (!isCurrent() || (err && err.message === "stale")) return;
-      // 不支持复制图片（如部分手机浏览器）：改为保存图片
+      setCopyImageState(false);
+      // 自动复制失败时不自动下载文件，用户仍能点击弹窗里的按钮手动复制/保存。
+      if (auto === true) {
+        showToast("自动复制未成功，请点击复制图片 + 哈希");
+        return;
+      }
       try {
-        await blobPromise;
-        await saveTransactionImage();
-        showToast("当前浏览器不能复制图片，已保存图片");
+        const blob = await blobPromise;
+        if (!isCurrent()) return;
+        downloadTransactionBlob(blob, hash);
+        showToast("当前浏览器不能复制图片及哈希，已保存图片；哈希可单独复制");
       } catch (e) {
-        showToast("复制图片失败，请稍后再试");
+        if (isCurrent()) showToast("复制失败，请稍后再试");
       }
     });
   }
-
 
   function lockPageScroll(lock) {
     const root = document.documentElement;
@@ -1799,27 +1825,22 @@
     return canvas;
   }
 
-  async function getTransactionImageBlob() {
-    const [, images] = await Promise.all([loadImageFonts(), loadTokenImages(detailData)]);
+  async function getTransactionImageBlob(data = detailData) {
+    if (!data) throw new Error("没有交易凭证");
+    const [, images] = await Promise.all([loadImageFonts(), loadTokenImages(data)]);
     return new Promise((resolve, reject) => {
-      drawTransactionImage(detailData, images).toBlob(blob => (blob ? resolve(blob) : reject(new Error("生成图片失败"))), "image/png");
+      drawTransactionImage(data, images).toBlob(blob => (blob ? resolve(blob) : reject(new Error("生成图片失败"))), "image/png");
     });
   }
 
-  async function saveTransactionImage() {
-    if (!detailData) return;
-    try {
-      const blob = await getTransactionImageBlob();
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = `tx-${detailData.hash.slice(0, 8)}.png`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    } catch (err) {
-      showToast("保存图片失败");
-    }
+  function downloadTransactionBlob(blob, hash) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `tx-${hash.slice(0, 8)}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
   // ---------- 请求 TronGrid ----------
@@ -1969,18 +1990,40 @@
     };
   }
 
-  // 可用能量 = 能量上限（质押 + 租用）- 已用
+  // 可用能量 = 能量上限（质押 + 租用）- 已用。
+  // 常规 TRC20 USDT 按 65,000/笔粗估；收款地址 USDT 余额为 0 时通常约 130,000–131,000。
+  // 不是实时模拟交易，不代表实际可转账上限。
+  const ENERGY_PER_USDT_TRANSFER = 65000;
   async function queryEnergy(address) {
     const data = await requestJson(TRONGRID_BASE + "/wallet/getaccountresource", 1, { address, visible: true });
-    const limit = Number(data && data.EnergyLimit) || 0;
-    const used = Number(data && data.EnergyUsed) || 0;
-    return String(Math.max(0, limit - used));
+    if (!data || typeof data !== "object" || Array.isArray(data) || data.Error || data.error || data.success === false) {
+      throw new Error("读取能量失败");
+    }
+    const limit = Number(data.EnergyLimit ?? 0);
+    const used = Number(data.EnergyUsed ?? 0);
+    if (!Number.isFinite(limit) || !Number.isFinite(used) || limit < 0 || used < 0) throw new Error("能量数据异常");
+    return String(Math.max(0, Math.floor(limit - used)));
   }
 
   function setResourceText(trx, energy) {
     document.getElementById("trxBox").textContent = trx || "-";
-    document.getElementById("energyBox").textContent = energy || "-";
-    document.getElementById("energyUnit").hidden = !/^\d/.test(energy || "");
+    const energyBox = document.getElementById("energyBox");
+    const energyUnit = document.getElementById("energyUnit");
+    const raw = String(energy ?? "").trim();
+    const amount = /^\d+$/.test(raw) ? Number(raw) : NaN;
+    const valid = Number.isSafeInteger(amount) && amount >= 0;
+    const count = valid ? Math.floor(amount / ENERGY_PER_USDT_TRANSFER) : null;
+    const insufficient = valid && count === 0;
+    energyBox.textContent = valid ? String(amount) : "-";
+    energyUnit.hidden = !valid;
+    energyUnit.textContent = valid ? `（约${count}笔${insufficient ? " · 不足" : ""}）` : "";
+    energyBox.classList.toggle("energy-insufficient", insufficient);
+    energyUnit.classList.toggle("energy-insufficient", insufficient);
+    const tip = valid
+      ? "按常规 USDT 转账约 65,000 能量/笔估算；接收地址 USDT 余额为 0 时通常需要约 130,000–131,000 能量。实际消耗可能变化，且不含带宽成本。"
+      : "暂未取得能量数据";
+    energyBox.title = tip;
+    energyUnit.title = tip;
   }
 
   // 首次查询：取最近 50 笔。
@@ -2200,7 +2243,7 @@
       ${addressCell("td-from", "输出地址", from)}
       ${addressCell("td-to", "接收地址", to)}
       <td class="td-amt"><span class="amt ${isIn ? "amt-in" : "amt-out"}${amount.length > 10 ? " amt-long" : ""}${amount.length > 12 ? " amt-xlong" : ""}${amount.length > 14 ? " amt-xxlong" : ""}">${amount}</span></td>
-      <td class="td-rc"><button class="icon-btn rc-btn" type="button" data-receipt="${safeHash}" title="交易凭证" aria-label="交易凭证"><svg class="icon"><use href="#i-receipt"/></svg></button></td>
+      <td class="td-rc"><button class="icon-btn rc-btn" type="button" data-receipt="${safeHash}" title="打开凭证并自动复制图片及哈希" aria-label="打开交易凭证并自动复制图片及哈希"><svg class="icon"><use href="#i-receipt"/></svg></button></td>
       <td class="td-st"><span class="tag ${tagClass}">${tagText}</span></td>
     </tr>`;
   }
